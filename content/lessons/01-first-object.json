@@ -1,0 +1,15 @@
+{
+  "id": "first-object",
+  "title": "Dein erstes 3D-Objekt",
+  "intro": "In dieser Lektion lernst du, wie du dich im 3D-Viewport bewegst und ein Objekt gezielt transformierst.",
+  "sections": [
+    {"heading": "Viewport-Navigation", "body": "Mit der mittleren Maustaste (MMB) drehst du die Ansicht. Shift + MMB verschiebt sie. Das Mausrad zoomt. Numpad 1 zeigt die Vorderansicht, Numpad 3 die Seitenansicht und Numpad 7 die Draufsicht."},
+    {"heading": "Objekte bewegen", "body": "Wähle den Würfel mit Linksklick. G startet Verschieben, R Drehen und S Skalieren. Danach kannst du X, Y oder Z drücken, um die Bewegung auf eine Achse zu beschränken. Mit Enter bestätigst du."},
+    {"heading": "Objektmodus und Edit Mode", "body": "Tab wechselt zwischen Object Mode und Edit Mode. Im Edit Mode bearbeitest du die Geometrie; im Object Mode transformierst du das ganze Objekt."}
+  ],
+  "task": {"instruction": "Füge einen Würfel hinzu (Shift+A → Mesh → Cube), benenne ihn in LernWuerfel um und verschiebe ihn auf der X-Achse auf ungefähr 2."},
+  "checks": [
+    {"type": "object_exists", "name": "LernWuerfel", "label": "Ein Objekt namens „LernWuerfel“ ist vorhanden."},
+    {"type": "object_location", "name": "LernWuerfel", "axis": "x", "value": 2.0, "tolerance": 0.15, "label": "Der Würfel steht auf X ≈ 2."}
+  ]
+}

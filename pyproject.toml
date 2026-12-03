@@ -1,0 +1,16 @@
+[project]
+name = "blender-lern-app"
+version = "0.1.0"
+description = "Offline-first Blender learning app with live and .blend verification"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["PySide6>=6.7,<7"]
+
+[project.scripts]
+blender-lern-app = "blender_lern_app.main:main"
+
+[tool.uv]
+package = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
