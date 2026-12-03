@@ -1,0 +1,29 @@
+{
+  "id": "07-07",
+  "title": "Bodenebene und Szenenausrichtung",
+  "intro": "Richte die rekonstruierte Kamera, den Ursprung und die Bodenebene so aus, dass virtuelle Objekte räumlich plausibel stehen. Nutze bekannte Linien und Flächen als Orientierung.",
+  "sections": [
+    {
+      "heading": "Hintergrund",
+      "body": "Richte die rekonstruierte Kamera, den Ursprung und die Bodenebene so aus, dass virtuelle Objekte räumlich plausibel stehen. Nutze bekannte Linien und Flächen als Orientierung."
+    },
+    {
+      "heading": "Praxis",
+      "body": "Erstelle eine Bodenfläche und nenne sie Tracking_Boden."
+    }
+  ],
+  "task": {
+    "instruction": "Erstelle eine Bodenfläche und nenne sie Tracking_Boden."
+  },
+  "checks": [
+    {
+      "type": "object_exists",
+      "name": "Tracking_Boden",
+      "label": "Die Bodenfläche Tracking_Boden ist vorhanden."
+    },
+    {
+      "type": "camera_exists",
+      "label": "Die Kamera ist vorhanden."
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "07-09",
+  "title": "Erstes CGI-Objekt modellieren",
+  "intro": "Modelliere ein einfaches Objekt, das in deiner Aufnahme vorkommen könnte. Achte auf Silhouette, Proportionen und saubere Geometrie. Beginne bewusst einfach, bevor du Details ergänzt.",
+  "sections": [
+    {
+      "heading": "Hintergrund",
+      "body": "Modelliere ein einfaches Objekt, das in deiner Aufnahme vorkommen könnte. Achte auf Silhouette, Proportionen und saubere Geometrie. Beginne bewusst einfach, bevor du Details ergänzt."
+    },
+    {
+      "heading": "Praxis",
+      "body": "Erstelle ein Mesh namens CGI_Objekt."
+    }
+  ],
+  "task": {
+    "instruction": "Erstelle ein Mesh namens CGI_Objekt."
+  },
+  "checks": [
+    {
+      "type": "object_exists",
+      "name": "CGI_Objekt",
+      "label": "Das CGI-Objekt ist vorhanden."
+    },
+    {
+      "type": "object_type",
+      "name": "CGI_Objekt",
+      "value": "MESH",
+      "label": "Das CGI-Objekt ist ein Mesh."
+    }
+  ]
+}

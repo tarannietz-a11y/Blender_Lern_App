@@ -1,0 +1,29 @@
+{
+  "id": "07-12",
+  "title": "Schatten und Shadow Catcher",
+  "intro": "Schatten verankern virtuelle Objekte in der realen Szene. Ein Shadow Catcher kann Schatten auf einer unsichtbaren Fläche aufnehmen. Kontrolliere Richtung, Weichheit und Kontakt zum Boden.",
+  "sections": [
+    {
+      "heading": "Hintergrund",
+      "body": "Schatten verankern virtuelle Objekte in der realen Szene. Ein Shadow Catcher kann Schatten auf einer unsichtbaren Fläche aufnehmen. Kontrolliere Richtung, Weichheit und Kontakt zum Boden."
+    },
+    {
+      "heading": "Praxis",
+      "body": "Richte eine Bodenfläche und eine Lichtquelle ein und überprüfe die Schattenwirkung im Compositor."
+    }
+  ],
+  "task": {
+    "instruction": "Richte eine Bodenfläche und eine Lichtquelle ein und überprüfe die Schattenwirkung im Compositor."
+  },
+  "checks": [
+    {
+      "type": "object_exists",
+      "name": "Tracking_Boden",
+      "label": "Die Bodenfläche ist vorhanden."
+    },
+    {
+      "type": "light_exists",
+      "label": "Eine Lichtquelle ist vorhanden."
+    }
+  ]
+}

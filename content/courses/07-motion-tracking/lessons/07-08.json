@@ -1,0 +1,25 @@
+{
+  "id": "07-08",
+  "title": "Maßstab und Perspektive",
+  "intro": "Wähle einen plausiblen Maßstab für deine virtuelle Szene. Prüfe Fluchtlinien und Perspektive in mehreren Frames. Eine Szene kann in einem Einzelbild stimmen und sich bei Kamerabewegung trotzdem lösen.",
+  "sections": [
+    {
+      "heading": "Hintergrund",
+      "body": "Wähle einen plausiblen Maßstab für deine virtuelle Szene. Prüfe Fluchtlinien und Perspektive in mehreren Frames. Eine Szene kann in einem Einzelbild stimmen und sich bei Kamerabewegung trotzdem lösen."
+    },
+    {
+      "heading": "Praxis",
+      "body": "Füge ein Referenzobjekt namens Maßstab_Referenz hinzu."
+    }
+  ],
+  "task": {
+    "instruction": "Füge ein Referenzobjekt namens Maßstab_Referenz hinzu."
+  },
+  "checks": [
+    {
+      "type": "object_exists",
+      "name": "Maßstab_Referenz",
+      "label": "Das Referenzobjekt ist vorhanden."
+    }
+  ]
+}

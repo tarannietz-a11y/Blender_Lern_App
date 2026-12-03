@@ -1,0 +1,24 @@
+{
+  "id": "07-06",
+  "title": "Camera Solve und Fehlerwerte",
+  "intro": "Starte den Camera Solve. Der Solve Error beschreibt die mittlere Abweichung, ist aber kein alleiniger Qualitätsnachweis. Kontrolliere die Rekonstruktion über verschiedene Frames und achte auf Ausreißer.",
+  "sections": [
+    {
+      "heading": "Hintergrund",
+      "body": "Starte den Camera Solve. Der Solve Error beschreibt die mittlere Abweichung, ist aber kein alleiniger Qualitätsnachweis. Kontrolliere die Rekonstruktion über verschiedene Frames und achte auf Ausreißer."
+    },
+    {
+      "heading": "Praxis",
+      "body": "Führe einen Camera Solve aus und überprüfe die Stabilität der rekonstruierten Kamera."
+    }
+  ],
+  "task": {
+    "instruction": "Führe einen Camera Solve aus und überprüfe die Stabilität der rekonstruierten Kamera."
+  },
+  "checks": [
+    {
+      "type": "camera_exists",
+      "label": "Die Szene enthält eine Kamera."
+    }
+  ]
+}

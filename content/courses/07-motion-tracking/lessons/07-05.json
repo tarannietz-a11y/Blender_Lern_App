@@ -1,0 +1,24 @@
+{
+  "id": "07-05",
+  "title": "Marker tracken und kontrollieren",
+  "intro": "Verfolge Marker über den Clip. Kontrolliere Tracks über mehrere Frames und entferne fehlerhafte Tracks. Gute Abdeckung und stabile Verfolgung sind wichtiger als eine möglichst große Anzahl von Markern.",
+  "sections": [
+    {
+      "heading": "Hintergrund",
+      "body": "Verfolge Marker über den Clip. Kontrolliere Tracks über mehrere Frames und entferne fehlerhafte Tracks. Gute Abdeckung und stabile Verfolgung sind wichtiger als eine möglichst große Anzahl von Markern."
+    },
+    {
+      "heading": "Praxis",
+      "body": "Tracke mehrere Marker und kontrolliere sie über den gesamten relevanten Clip."
+    }
+  ],
+  "task": {
+    "instruction": "Tracke mehrere Marker und kontrolliere sie über den gesamten relevanten Clip."
+  },
+  "checks": [
+    {
+      "type": "camera_exists",
+      "label": "Eine Kamera für die Szene ist vorhanden."
+    }
+  ]
+}

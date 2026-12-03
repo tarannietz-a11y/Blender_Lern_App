@@ -1,0 +1,24 @@
+{
+  "id": "07-13",
+  "title": "Compositing mit dem Originalvideo",
+  "intro": "Verbinde den Render mit dem Originalclip im Compositor. Achte auf Alpha, Reihenfolge der Nodes und korrekte Bildbereiche. Prüfe das Ergebnis in mehreren Frames statt nur am aktuellen Standbild.",
+  "sections": [
+    {
+      "heading": "Hintergrund",
+      "body": "Verbinde den Render mit dem Originalclip im Compositor. Achte auf Alpha, Reihenfolge der Nodes und korrekte Bildbereiche. Prüfe das Ergebnis in mehreren Frames statt nur am aktuellen Standbild."
+    },
+    {
+      "heading": "Praxis",
+      "body": "Aktiviere Use Nodes im Compositor und baue einen grundlegenden Compositing-Workflow auf."
+    }
+  ],
+  "task": {
+    "instruction": "Aktiviere Use Nodes im Compositor und baue einen grundlegenden Compositing-Workflow auf."
+  },
+  "checks": [
+    {
+      "type": "camera_exists",
+      "label": "Die Szene besitzt eine Kamera."
+    }
+  ]
+}

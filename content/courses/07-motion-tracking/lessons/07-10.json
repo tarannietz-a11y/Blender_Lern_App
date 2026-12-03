@@ -1,0 +1,31 @@
+{
+  "id": "07-10",
+  "title": "Materialien und Oberflächen",
+  "intro": "Materialeigenschaften müssen zur realen Umgebung passen. Berücksichtige Rauheit, Metallizität, Reflexionen und Farbtemperatur. Vergleiche das Objekt nicht nur isoliert, sondern direkt im Videobild.",
+  "sections": [
+    {
+      "heading": "Hintergrund",
+      "body": "Materialeigenschaften müssen zur realen Umgebung passen. Berücksichtige Rauheit, Metallizität, Reflexionen und Farbtemperatur. Vergleiche das Objekt nicht nur isoliert, sondern direkt im Videobild."
+    },
+    {
+      "heading": "Praxis",
+      "body": "Erstelle ein Material CGI_Material und weise es CGI_Objekt zu."
+    }
+  ],
+  "task": {
+    "instruction": "Erstelle ein Material CGI_Material und weise es CGI_Objekt zu."
+  },
+  "checks": [
+    {
+      "type": "material_exists",
+      "material": "CGI_Material",
+      "label": "Das Material ist vorhanden."
+    },
+    {
+      "type": "object_has_material",
+      "name": "CGI_Objekt",
+      "material": "CGI_Material",
+      "label": "Das Material ist dem CGI-Objekt zugewiesen."
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "07-04",
+  "title": "Tracking-Marker verstehen",
+  "intro": "Marker sollten kontrastreiche, eindeutig erkennbare Bilddetails erfassen. Verteile sie über den Bildbereich und über unterschiedliche Tiefen. Vermeide bewegte Objekte als Marker, wenn du die Kamerabewegung rekonstruieren möchtest.",
+  "sections": [
+    {
+      "heading": "Hintergrund",
+      "body": "Marker sollten kontrastreiche, eindeutig erkennbare Bilddetails erfassen. Verteile sie über den Bildbereich und über unterschiedliche Tiefen. Vermeide bewegte Objekte als Marker, wenn du die Kamerabewegung rekonstruieren möchtest."
+    },
+    {
+      "heading": "Praxis",
+      "body": "Lege mehrere Tracking-Marker auf stabile Details deines Clips."
+    }
+  ],
+  "task": {
+    "instruction": "Lege mehrere Tracking-Marker auf stabile Details deines Clips."
+  },
+  "checks": [
+    {
+      "type": "camera_exists",
+      "label": "Eine Tracking-Kamera ist vorhanden."
+    }
+  ]
+}

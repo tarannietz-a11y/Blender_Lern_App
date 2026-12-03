@@ -1,0 +1,25 @@
+{
+  "id": "07-14",
+  "title": "Farbkorrektur und visuelle Integration",
+  "intro": "Passe Weißabgleich, Kontrast, Sättigung und Schwarzwert an das Videomaterial an. Prüfe Kanten, Schatten und Bewegungsunschärfe. Kleine Abweichungen können die Illusion einer realen Integration stören.",
+  "sections": [
+    {
+      "heading": "Hintergrund",
+      "body": "Passe Weißabgleich, Kontrast, Sättigung und Schwarzwert an das Videomaterial an. Prüfe Kanten, Schatten und Bewegungsunschärfe. Kleine Abweichungen können die Illusion einer realen Integration stören."
+    },
+    {
+      "heading": "Praxis",
+      "body": "Erstelle einen finalen Look und speichere eine Version deiner Szene."
+    }
+  ],
+  "task": {
+    "instruction": "Erstelle einen finalen Look und speichere eine Version deiner Szene."
+  },
+  "checks": [
+    {
+      "type": "object_exists",
+      "name": "CGI_Objekt",
+      "label": "Das CGI-Objekt ist vorhanden."
+    }
+  ]
+}

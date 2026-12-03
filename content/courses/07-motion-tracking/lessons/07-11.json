@@ -1,0 +1,29 @@
+{
+  "id": "07-11",
+  "title": "Licht an die reale Aufnahme anpassen",
+  "intro": "Analysiere Richtung, Härte und Farbe des realen Lichts. Passe virtuelle Lichtquellen daran an. Ein einzelnes korrekt ausgerichtetes Licht ist oft überzeugender als viele unkontrollierte Lichtquellen.",
+  "sections": [
+    {
+      "heading": "Hintergrund",
+      "body": "Analysiere Richtung, Härte und Farbe des realen Lichts. Passe virtuelle Lichtquellen daran an. Ein einzelnes korrekt ausgerichtetes Licht ist oft überzeugender als viele unkontrollierte Lichtquellen."
+    },
+    {
+      "heading": "Praxis",
+      "body": "Erstelle eine Lichtquelle namens CGI_Licht."
+    }
+  ],
+  "task": {
+    "instruction": "Erstelle eine Lichtquelle namens CGI_Licht."
+  },
+  "checks": [
+    {
+      "type": "light_exists",
+      "label": "Mindestens eine Lichtquelle ist vorhanden."
+    },
+    {
+      "type": "object_exists",
+      "name": "CGI_Licht",
+      "label": "CGI_Licht ist vorhanden."
+    }
+  ]
+}

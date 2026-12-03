@@ -1,0 +1,24 @@
+{
+  "id": "07-15",
+  "title": "Rendern und Exportieren",
+  "intro": "Wähle Auflösung, Bildrate, Framebereich und ein geeignetes Ausgabeformat. Rendere zuerst einen kurzen Testbereich. Prüfe Audio-Synchronität und Bildqualität vor dem vollständigen Export.",
+  "sections": [
+    {
+      "heading": "Hintergrund",
+      "body": "Wähle Auflösung, Bildrate, Framebereich und ein geeignetes Ausgabeformat. Rendere zuerst einen kurzen Testbereich. Prüfe Audio-Synchronität und Bildqualität vor dem vollständigen Export."
+    },
+    {
+      "heading": "Praxis",
+      "body": "Stelle die gewünschte Renderauflösung ein und speichere das Projekt für den finalen Export."
+    }
+  ],
+  "task": {
+    "instruction": "Stelle die gewünschte Renderauflösung ein und speichere das Projekt für den finalen Export."
+  },
+  "checks": [
+    {
+      "type": "camera_exists",
+      "label": "Eine Renderkamera ist vorhanden."
+    }
+  ]
+}

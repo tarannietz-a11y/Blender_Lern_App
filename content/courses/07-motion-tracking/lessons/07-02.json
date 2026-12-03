@@ -1,0 +1,24 @@
+{
+  "id": "07-02",
+  "title": "Geeignete reale Videoaufnahmen",
+  "intro": "Plane eine Aufnahme mit sichtbaren Details, gleichmäßiger Bewegung und möglichst konstanter Brennweite. Achte auf ausreichende Belichtung und vermeide starke Bewegungsunschärfe. Hole Einverständnis erkennbarer Personen ein und beachte Aufnahmeorte und Nutzungsrechte.",
+  "sections": [
+    {
+      "heading": "Hintergrund",
+      "body": "Plane eine Aufnahme mit sichtbaren Details, gleichmäßiger Bewegung und möglichst konstanter Brennweite. Achte auf ausreichende Belichtung und vermeide starke Bewegungsunschärfe. Hole Einverständnis erkennbarer Personen ein und beachte Aufnahmeorte und Nutzungsrechte."
+    },
+    {
+      "heading": "Praxis",
+      "body": "Lege eine Kamera namens Tracking_Kamera an und notiere die Eigenschaften deines Clips."
+    }
+  ],
+  "task": {
+    "instruction": "Lege eine Kamera namens Tracking_Kamera an und notiere die Eigenschaften deines Clips."
+  },
+  "checks": [
+    {
+      "type": "camera_exists",
+      "label": "Eine Kamera ist vorhanden."
+    }
+  ]
+}

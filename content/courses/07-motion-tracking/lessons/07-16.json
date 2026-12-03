@@ -1,0 +1,41 @@
+{
+  "id": "07-16",
+  "title": "Abschlussprojekt: Eigene CGI-Szene",
+  "intro": "Verbinde alle Schritte: reale Aufnahme, Tracking, Camera Solve, Szenenausrichtung, Modellierung, Materialien, Licht, Schatten und Compositing. Dokumentiere auch, welche Teile manuell geprüft werden mussten.",
+  "sections": [
+    {
+      "heading": "Hintergrund",
+      "body": "Verbinde alle Schritte: reale Aufnahme, Tracking, Camera Solve, Szenenausrichtung, Modellierung, Materialien, Licht, Schatten und Compositing. Dokumentiere auch, welche Teile manuell geprüft werden mussten."
+    },
+    {
+      "heading": "Praxis",
+      "body": "Erstelle dein Abschlussprojekt mit Kamera, CGI_Objekt, CGI_Material und CGI_Licht. Vergleiche den finalen Clip mit dem Original."
+    }
+  ],
+  "task": {
+    "instruction": "Erstelle dein Abschlussprojekt mit Kamera, CGI_Objekt, CGI_Material und CGI_Licht. Vergleiche den finalen Clip mit dem Original."
+  },
+  "checks": [
+    {
+      "type": "camera_exists",
+      "label": "Die Szene besitzt eine Kamera."
+    },
+    {
+      "type": "object_exists",
+      "name": "CGI_Objekt",
+      "label": "Das CGI-Objekt ist vorhanden.",
+      "weight": 2
+    },
+    {
+      "type": "object_has_material",
+      "name": "CGI_Objekt",
+      "material": "CGI_Material",
+      "label": "Das CGI-Material ist zugewiesen."
+    },
+    {
+      "type": "object_exists",
+      "name": "CGI_Licht",
+      "label": "Die CGI-Lichtquelle ist vorhanden."
+    }
+  ]
+}

@@ -1,1 +1,82 @@
-{"format":"blcourse","format_version":1,"id":"course-07-motion-tracking-cgi","title":"07 – Motion Tracking und CGI in realen Aufnahmen","version":"1.0.0","description":"Von realen Videoaufnahmen zur integrierten 3D-Szene: Tracking, Kamera-Solve, Licht, Schatten und Compositing.","author":"Blender Lern App","blender_min_version":"3.6","tags":["VFX","Motion Tracking","CGI"],"lessons":[{"id":"07-01","file":"lessons/07-01.json"}]}
+{
+  "format": "blcourse",
+  "format_version": 1,
+  "id": "course-07-motion-tracking-cgi",
+  "title": "07 – Motion Tracking und CGI in realen Aufnahmen",
+  "version": "1.0.0",
+  "description": "Von realen Videoaufnahmen zur integrierten 3D-Szene: Tracking, Kamera-Solve, Licht, Schatten und Compositing.",
+  "author": "Blender Lern App",
+  "blender_min_version": "3.6",
+  "tags": [
+    "VFX",
+    "Motion Tracking",
+    "CGI",
+    "Compositing"
+  ],
+  "lessons": [
+    {
+      "id": "07-01",
+      "file": "lessons/07-01.json"
+    },
+    {
+      "id": "07-02",
+      "file": "lessons/07-02.json"
+    },
+    {
+      "id": "07-03",
+      "file": "lessons/07-03.json"
+    },
+    {
+      "id": "07-04",
+      "file": "lessons/07-04.json"
+    },
+    {
+      "id": "07-05",
+      "file": "lessons/07-05.json"
+    },
+    {
+      "id": "07-06",
+      "file": "lessons/07-06.json"
+    },
+    {
+      "id": "07-07",
+      "file": "lessons/07-07.json"
+    },
+    {
+      "id": "07-08",
+      "file": "lessons/07-08.json"
+    },
+    {
+      "id": "07-09",
+      "file": "lessons/07-09.json"
+    },
+    {
+      "id": "07-10",
+      "file": "lessons/07-10.json"
+    },
+    {
+      "id": "07-11",
+      "file": "lessons/07-11.json"
+    },
+    {
+      "id": "07-12",
+      "file": "lessons/07-12.json"
+    },
+    {
+      "id": "07-13",
+      "file": "lessons/07-13.json"
+    },
+    {
+      "id": "07-14",
+      "file": "lessons/07-14.json"
+    },
+    {
+      "id": "07-15",
+      "file": "lessons/07-15.json"
+    },
+    {
+      "id": "07-16",
+      "file": "lessons/07-16.json"
+    }
+  ]
+}

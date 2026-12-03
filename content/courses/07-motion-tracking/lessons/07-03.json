@@ -1,0 +1,24 @@
+{
+  "id": "07-03",
+  "title": "Video in Blender importieren",
+  "intro": "Öffne den Movie Clip Editor und lade deinen Clip. Prüfe Bildrate, Auflösung und Framebereich. Verwende möglichst das Originalmaterial und vermeide unnötige Neukomprimierung.",
+  "sections": [
+    {
+      "heading": "Hintergrund",
+      "body": "Öffne den Movie Clip Editor und lade deinen Clip. Prüfe Bildrate, Auflösung und Framebereich. Verwende möglichst das Originalmaterial und vermeide unnötige Neukomprimierung."
+    },
+    {
+      "heading": "Praxis",
+      "body": "Importiere einen Clip in den Movie Clip Editor und speichere die Projektdatei."
+    }
+  ],
+  "task": {
+    "instruction": "Importiere einen Clip in den Movie Clip Editor und speichere die Projektdatei."
+  },
+  "checks": [
+    {
+      "type": "camera_exists",
+      "label": "Die Szene besitzt eine Kamera."
+    }
+  ]
+}
