@@ -1,48 +1,34 @@
 from __future__ import annotations
-import json
-import subprocess
+import json,subprocess
 from pathlib import Path
-
-class VerificationError(RuntimeError):
-    pass
-
-def inspect_blend(blend_path: Path, blender_binary: str = "blender") -> dict:
-    """Inspect a .blend file in background mode. Auto-execution of embedded scripts is disabled."""
-    blend_path = blend_path.expanduser().resolve()
-    if not blend_path.is_file() or blend_path.suffix.lower() != ".blend":
-        raise VerificationError("Bitte eine vorhandene .blend-Datei auswählen.")
-    script = Path(__file__).with_name("blender_inspect.py").resolve()
-    command = [blender_binary, "--background", "--factory-startup", "--disable-autoexec",
-               str(blend_path), "--python", str(script)]
-    try:
-        completed = subprocess.run(command, capture_output=True, text=True, timeout=90, check=False)
-    except FileNotFoundError as exc:
-        raise VerificationError("Blender wurde nicht gefunden. Bitte den Blender-Pfad in den Einstellungen setzen.") from exc
-    except subprocess.TimeoutExpired as exc:
-        raise VerificationError("Die Prüfung hat das Zeitlimit überschritten.") from exc
-    marker = "BLENDER_LERN_APP_RESULT="
-    payload = next((line[len(marker):] for line in completed.stdout.splitlines() if line.startswith(marker)), None)
-    if completed.returncode != 0 or payload is None:
-        detail = (completed.stderr or completed.stdout)[-1500:]
-        raise VerificationError(f"Blender konnte die Datei nicht prüfen. {detail}")
-    return json.loads(payload)
-
-def evaluate_checks(scene: dict, checks: list[dict]) -> dict:
-    objects = {obj["name"]: obj for obj in scene.get("objects", [])}
-    results = []
-    for check in checks:
-        kind = check["type"]
-        passed = False
-        if kind == "object_exists":
-            passed = check["name"] in objects
-        elif kind == "object_count_at_least":
-            passed = len(scene.get("objects", [])) >= int(check["count"])
-        elif kind == "object_location":
-            obj = objects.get(check["name"])
-            if obj:
-                axis = "xyz".index(check["axis"].lower())
-                passed = abs(obj["location"][axis] - float(check["value"])) <= float(check.get("tolerance", 0.05))
-        results.append({"label": check["label"], "passed": passed})
-    passed_count = sum(item["passed"] for item in results)
-    return {"passed": bool(results) and passed_count == len(results), "passed_count": passed_count,
-            "total": len(results), "checks": results}
+class VerificationError(RuntimeError): pass
+def inspect_blend(path:Path,blender_binary="blender"):
+    path=path.expanduser().resolve()
+    if not path.is_file() or path.suffix.lower()!=".blend": raise VerificationError("Bitte eine vorhandene .blend-Datei auswählen.")
+    script=Path(__file__).with_name("blender_inspect.py").resolve()
+    try: p=subprocess.run([blender_binary,"--background","--factory-startup","--disable-autoexec",str(path),"--python",str(script)],capture_output=True,text=True,timeout=120)
+    except FileNotFoundError as e: raise VerificationError("Blender nicht gefunden. Prüfe den Programmpfad in den Einstellungen.") from e
+    except subprocess.TimeoutExpired as e: raise VerificationError("Blender-Prüfung hat das Zeitlimit überschritten.") from e
+    marker="BLENDER_LERN_APP_RESULT="; raw=next((x[len(marker):] for x in p.stdout.splitlines() if x.startswith(marker)),None)
+    if p.returncode or raw is None: raise VerificationError((p.stderr or p.stdout)[-1800:])
+    try: return json.loads(raw)
+    except ValueError as e: raise VerificationError("Ungültiges Prüfergebnis von Blender.") from e
+def evaluate_checks(scene,checks):
+    objs={o.get("name"):o for o in scene.get("objects",[])}; mats={m for o in objs.values() for m in o.get("materials",[])}; results=[]
+    for c in checks:
+        kind=c.get("type"); obj=objs.get(c.get("name")); ok=False
+        if kind=="object_exists": ok=obj is not None
+        elif kind=="object_count_at_least": ok=len(objs)>=int(c["count"])
+        elif kind=="object_type": ok=bool(obj and obj.get("type")==c["value"])
+        elif kind in ("object_location","object_scale") and obj:
+            key="location" if kind=="object_location" else "scale"; axis="xyz".index(c.get("axis","x").lower()); ok=abs(float(obj[key][axis])-float(c["value"]))<=float(c.get("tolerance",.05))
+        elif kind=="modifier_exists" and obj: ok=c["modifier"] in obj.get("modifiers",[])
+        elif kind=="material_exists": ok=c["material"] in mats
+        elif kind=="object_has_material" and obj: ok=c["material"] in obj.get("materials",[])
+        elif kind=="camera_exists": ok=any(o.get("type")=="CAMERA" for o in objs.values())
+        elif kind=="light_exists": ok=any(o.get("type")=="LIGHT" for o in objs.values())
+        elif kind=="render_engine": ok=scene.get("render_engine")==c["value"]
+        results.append({"label":c.get("label",kind),"passed":bool(ok)})
+    weights=[max(0,float(c.get("weight",1))) for c in checks]; total=sum(weights); score=round(100*sum(w for w,r in zip(weights,results) if r["passed"])/total,1) if total else 0
+    count=sum(x["passed"] for x in results)
+    return {"passed":bool(results) and count==len(results),"passed_count":count,"total":len(results),"score":score,"checks":results}
