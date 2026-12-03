@@ -24,7 +24,7 @@ Tests: `uv run --with pytest pytest`
 
 ## Add-on installieren
 
-In Blender: **Edit → Preferences → Add-ons → Install from Disk**. Wähle eine ZIP des Ordners `blender_addon`, aktiviere das Add-on und öffne im 3D-Viewport mit **N** die Sidebar und den Tab **Lernen**. Die Protokollierung muss manuell gestartet werden.
+In Blender: **Edit → Preferences → Add-ons → Install from Disk**. Wähle eine ZIP des Ordners `blender_addon`, aktiviere das Add-on und öffne im 3D-Viewport mit **N** die Sidebar und den Tab **Lernen**. Die Protokollierung muss manuell gestartet werden. Starte in der App zusätzlich **Live-Prüfung starten**. Die App liest danach neue Szenen-Snapshots aus dem lokalen Protokoll und vergleicht sie mit den Kriterien der aktuellen Lektion. Die Live-Prüfung endet automatisch, sobald alle Kriterien erfüllt sind.
 
 Standard-Logdatei: `~/.local/share/blender-lern-app/live-events.jsonl`. Es werden keine Bildschirmvideos aufgenommen.
 
