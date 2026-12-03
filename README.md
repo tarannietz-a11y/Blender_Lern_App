@@ -1,57 +1,48 @@
 # Blender Lern App
 
-Eine offlinefähige Lern-App für Blender-Grundkenntnisse unter Linux. Das Projekt kombiniert interaktive Lektionen, lokale Fortschrittsspeicherung und Aufgaben-Verifikation.
+Eine offlinefähige Lern-App für Blender-Grundkenntnisse unter Linux. Das Projekt kombiniert Lektionen, lokale Fortschrittsspeicherung und Aufgaben-Verifikation.
 
-## Funktionen (v0.1)
+## Aktueller Stand (v0.1)
 
-- Desktop-Oberfläche mit PySide6
+- PySide6-Desktop-Oberfläche
 - Lektionen als erweiterbare JSON-Dateien
 - Lokale Fortschrittsspeicherung mit SQLite
-- Verifikation einer Aufgabe anhand einer `.blend`-Datei
-- Blender-Addon als Grundlage für eine freiwillig aktivierbare Live-Protokollierung
-- Prüfung von .blend-Dateien in Blender im Hintergrund mit `--disable-autoexec`
+- Verifikation einer Aufgabe anhand einer .blend-Datei
+- Blender-Addon für freiwillige lokale Szenenänderungs-Protokollierung
+- Hintergrundprüfung mit `--disable-autoexec`
 
-## Voraussetzungen
+## Start
 
-- Linux (getestet werden muss noch)
-- Python 3.11+
-- Blender 3.6+ für die Dateiprüfung
-- uv
-
-## Start aus dem Repository
+Voraussetzungen: Python 3.11+, uv und PySide6 (wird von uv installiert).
 
 ```bash
 uv sync
 uv run blender-lern-app
 ```
 
-Tests:
+Tests: `uv run --with pytest pytest`
+
+## Add-on installieren
+
+In Blender: **Edit → Preferences → Add-ons → Install from Disk**. Wähle eine ZIP des Ordners `blender_addon`, aktiviere das Add-on und öffne im 3D-Viewport mit **N** die Sidebar und den Tab **Lernen**. Die Protokollierung muss manuell gestartet werden.
+
+Standard-Logdatei: `~/.local/share/blender-lern-app/live-events.jsonl`. Es werden keine Bildschirmvideos aufgenommen.
+
+## AppImage bauen
+
+Build-Werkzeuge: `uv`, `linuxdeploy` und eine passende linuxdeploy-AppImage-Version. Danach:
 
 ```bash
-uv run --with pytest pytest
+chmod +x packaging/build_appimage.sh
+./packaging/build_appimage.sh
 ```
 
-## Blender-Addon installieren
-
-1. Den Ordner `blender_addon` als ZIP packen oder als Add-on-Verzeichnis bereitstellen.
-2. In Blender unter **Edit → Preferences → Add-ons → Install from Disk** die ZIP-Datei auswählen.
-3. Das Add-on aktivieren.
-4. Im 3D-Viewport die Sidebar mit N öffnen und den Tab **Lernen** wählen.
-5. Die Protokollierung nur bei Bedarf aktivieren und danach wieder stoppen.
-
-Das Ereignisprotokoll liegt standardmäßig unter `~/.local/share/blender-lern-app/live-events.jsonl`. Es werden keine Bildschirmvideos aufgenommen. Die Live-Protokollierung ist ausdrücklich manuell und lokal.
+Der Build muss auf einer kompatiblen Linux-Umgebung ausgeführt und getestet werden. Ein erfolgreiches Erzeugen einer AppImage-Datei ist noch nicht durch CI bestätigt.
 
 ## Verifikationsgrenzen
 
-Eine .blend-Datei enthält normalerweise den aktuellen Szenenzustand, nicht die vollständige Bedienhistorie. Die Datei-Prüfung kann deshalb Endzustände (Objekte, Positionen, Materialien usw.) bewerten, aber nicht beweisen, welche Tastendrücke ausgeführt wurden. Das Add-on protokolliert ausgewählte Szenenänderungen und explizit instrumentierte Operatoren; es kann nicht jede Blender-Aktion lückenlos erfassen. Die Bewertung basiert daher primär auf überprüfbaren Ergebnissen.
+Eine .blend-Datei enthält normalerweise den aktuellen Szenenzustand, nicht die vollständige Bedienhistorie. Die Datei-Prüfung bewertet Endzustände (Objekte, Positionen, Materialien usw.). Das Add-on protokolliert ausgewählte Szenenänderungen, kann aber nicht jede Blender-Aktion lückenlos erfassen. Deshalb bewertet die App konkrete überprüfbare Ergebnisse statt eine vollständige Tastatur-/Maus-Historie vorzutäuschen.
 
-## Sicherheit und Datenschutz
+## Datenschutz und Sicherheit
 
-- Dateien werden lokal verarbeitet.
-- Bei der Prüfung wird Blender mit `--disable-autoexec` gestartet; eingebettete automatische Skriptausführung wird damit deaktiviert.
-- Unbekannte .blend-Dateien bleiben dennoch nicht völlig risikofrei. Verwende aktuelle Blender-Versionen und nur Dateien aus vertrauenswürdigen Quellen.
-- Es gibt keine versteckte Aufnahme. Videoaufzeichnung ist derzeit nicht implementiert.
-
-## Projektstatus
-
-Früher Entwicklungsstand. Die erste Version enthält ein kleines Lektionensystem und eine grundlegende .blend-Prüfung. Live-Synchronisierung zwischen App und Add-on, weitere Lektionen, Einstellungen, barrierearme UI-Details und AppImage-Build sind nächste Ausbaustufen.
+Alle Daten bleiben lokal. Die App startet Blender für die Dateiprüfung mit `--disable-autoexec`, um automatische Ausführung eingebetteter Skripte zu verhindern. Unbekannte .blend-Dateien sind dennoch nicht völlig risikofrei; verwende eine aktuelle Blender-Version und vertrauenswürdige Dateien. Es gibt keine versteckte Aufnahme.
