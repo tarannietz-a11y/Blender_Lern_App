@@ -7,11 +7,14 @@ from ..core.runtime import Settings,courses_dir
 from ..courses.package import import_course,export_course
 from ..verification.scene import inspect_blend,evaluate_checks,VerificationError
 from ..learning.tools import achievements
+from ..learning.engine import validate_quiz, review_schedule
+from ..learning.content import save_lesson
+from .learning_widgets import QuizDialog, LessonEditorDialog
 class MainWindow(QMainWindow):
  def __init__(self,store,lessons_dir,settings=None):
     super().__init__(); self.store=store; self.lessons_dir=lessons_dir; self.settings=settings or Settings(); self.lessons=[]; self.current=None
     self.setWindowTitle("Blender Lern App"); self.resize(1240,820); self.tabs=QTabWidget(); self.setCentralWidget(self.tabs)
-    self._dashboard(); self._courses(); self._knowledge(); self._projects(); self._settings(); self.refresh()
+    self._dashboard(); self._courses(); self._quizzes(); self._trainer(); self._editor(); self._knowledge(); self._projects(); self._settings(); self.refresh()
     self.live_log=Path(os.environ.get('BLENDER_LERN_APP_LOG',Path.home()/'.local/share/blender-lern-app/live-events.jsonl')); self.live_offset=0
     self.live_timer=QTimer(self); self.live_timer.setInterval(600); self.live_timer.timeout.connect(self.poll_live_log)
  def _dashboard(self):
@@ -20,6 +23,17 @@ class MainWindow(QMainWindow):
  def _courses(self):
     w=QWidget(); l=QVBoxLayout(w); row=QHBoxLayout(); b=QPushButton("Kurs importieren (.blcourse)"); b.clicked.connect(self.import_course); row.addWidget(b); e=QPushButton("Kurs exportieren"); e.clicked.connect(self.export_selected_course); row.addWidget(e); self.live_button=QPushButton("Live-Prüfung starten"); self.live_button.clicked.connect(self.toggle_live); row.addWidget(self.live_button); row.addStretch(); l.addLayout(row)
     s=QSplitter(Qt.Orientation.Horizontal); self.lesson_list=QListWidget(); self.lesson_view=QTextBrowser(); side=QWidget(); v=QVBoxLayout(side); self.lesson_status=QLabel("Lektion wählen"); self.lesson_status.setWordWrap(True); self.verify=QPushButton(".blend-Datei überprüfen"); self.verify.clicked.connect(self.verify_file); v.addWidget(self.lesson_status); v.addStretch(); v.addWidget(self.verify); s.addWidget(self.lesson_list); s.addWidget(self.lesson_view); s.addWidget(side); s.setSizes([250,700,250]); l.addWidget(s); self.lesson_list.currentRowChanged.connect(self.show_lesson); self.tabs.addTab(w,"Kurse")
+ def _quizzes(self):
+    w=QWidget(); l=QVBoxLayout(w); l.addWidget(QLabel("<h2>Wissens-Quizze</h2><p>Teste dein Blender-Wissen und erhalte direkt eine Auswertung.</p>"))
+    self.quiz_list=QListWidget(); self.quiz_info=QLabel("Wähle ein Quiz aus."); self.quiz_info.setWordWrap(True); b=QPushButton("Quiz starten"); b.clicked.connect(self.start_quiz); l.addWidget(self.quiz_list); l.addWidget(self.quiz_info); l.addWidget(b); self.tabs.addTab(w,"Quizcenter")
+ def _trainer(self):
+    w=QWidget(); l=QVBoxLayout(w); l.addWidget(QLabel("<h2>Shortcut-Trainer</h2><p>Trainiere Tastenkürzel mit Wiederholungen in wachsenden Abständen.</p>"))
+    self.card=QLabel("Starte eine Trainingsrunde."); self.card.setWordWrap(True); self.card.setAlignment(Qt.AlignmentFlag.AlignCenter); self.card.setMinimumHeight(130); self.card.setStyleSheet("font-size:20px;padding:20px;")
+    self.card_answer=QPushButton("Antwort anzeigen"); self.card_answer.clicked.connect(self.reveal_card); self.card_next=QPushButton("Nächste Karte"); self.card_next.clicked.connect(self.next_card)
+    row=QHBoxLayout(); row.addWidget(self.card_answer); row.addWidget(self.card_next); l.addWidget(self.card); l.addLayout(row); self.tabs.addTab(w,"Shortcut-Trainer"); self.training_items=[]; self.training_index=-1; self.training_revealed=False; self.next_card()
+ def _editor(self):
+    w=QWidget(); l=QVBoxLayout(w); l.addWidget(QLabel("<h2>Kurs- und Lektionseditor</h2><p>Erstelle eigene Lektionen oder bearbeite vorhandene Inhalte. Prüfkriterien werden als JSON eingegeben.</p>"))
+    row=QHBoxLayout(); new=QPushButton("Neue Lektion"); new.clicked.connect(self.new_lesson); edit=QPushButton("Ausgewählte Lektion bearbeiten"); edit.clicked.connect(self.edit_lesson); row.addWidget(new); row.addWidget(edit); l.addLayout(row); self.editor_status=QLabel("Eigene Lektionen werden lokal gespeichert."); l.addWidget(self.editor_status); l.addStretch(); self.tabs.addTab(w,"Kurseditor")
  def _knowledge(self):
     w=QWidget(); l=QVBoxLayout(w); self.search=QLineEdit(); self.search.setPlaceholderText("Blender-Tastenkürzel suchen …"); self.results=QTextBrowser(); self.search.textChanged.connect(self.search_shortcuts); l.addWidget(self.search); l.addWidget(self.results); self.tabs.addTab(w,"Wissensdatenbank")
  def _projects(self):
@@ -56,8 +70,56 @@ class MainWindow(QMainWindow):
     p=self.store.all_progress(); self.lesson_list.clear()
     for x in self.lessons: self.lesson_list.addItem(("✓ " if p.get(x["id"],{}).get("completed") else "○ ")+x["title"])
     done=sum(1 for x in p.values() if x["completed"]); self.stats.setText(f"{done} Lektionen abgeschlossen · {sum(x['attempts'] for x in p.values())} Prüfversuche · {len(self.lessons)} Lektionen verfügbar"); self.bar.setRange(0,max(1,len(self.lessons))); self.bar.setValue(min(done,len(self.lessons))); self.bar.setFormat(f"{done}/{len(self.lessons)} abgeschlossen"); self.awards.setText("Erfolge: "+(", ".join(achievements(p)) or "Noch keine"))
+    self.quiz_list.clear()
+    for qf in sorted((Path(__file__).resolve().parents[2]/"content"/"quizzes").glob("*.json")):
+     try:
+      q=validate_quiz(json.loads(qf.read_text(encoding="utf-8"))); self.quiz_list.addItem(q["title"])
+     except (OSError,ValueError,TypeError): pass
     self.projects.clear()
     for pid,title,path,notes in self.store.projects(): self.projects.addItem(f"{title} — {path or 'ohne Ordner'}")
+ def _quiz_files(self):
+    return sorted((Path(__file__).resolve().parents[2]/"content"/"quizzes").glob("*.json"))
+ def start_quiz(self):
+    row=self.quiz_list.currentRow(); files=self._quiz_files()
+    if row<0 or row>=len(files): QMessageBox.information(self,"Quiz","Bitte ein Quiz auswählen."); return
+    try: quiz=validate_quiz(json.loads(files[row].read_text(encoding="utf-8")))
+    except (OSError,ValueError) as e: QMessageBox.warning(self,"Quiz nicht lesbar",str(e)); return
+    QuizDialog(quiz,self.store,self).exec()
+ def next_card(self):
+    f=Path(__file__).resolve().parents[2]/"content"/"shortcuts.json"
+    try: self.training_items=json.loads(f.read_text(encoding="utf-8"))
+    except (OSError,ValueError): self.training_items=[]
+    if not self.training_items: self.card.setText("Keine Trainingskarten vorhanden."); return
+    self.training_index=(self.training_index+1)%len(self.training_items); self.training_revealed=False
+    item=self.training_items[self.training_index]; self.card.setText(item["name"]+"\n\nWelches Tastenkürzel verwendest du?")
+    self.card_answer.setText("Antwort anzeigen")
+ def reveal_card(self):
+    if not self.training_items:return
+    item=self.training_items[self.training_index]
+    if not self.training_revealed:
+     self.card.setText(item["name"]+"\n\n"+item["keys"]+"\n"+item["description"]); self.training_revealed=True; self.card_answer.setText("Bewerten")
+    else:
+     quality,ok=QInputDialog.getInt(self,"Wiederholung bewerten","Wie sicher war die Antwort? (0 = gar nicht, 5 = sofort)",4,0,5)
+     if ok:
+      old=self.store.get_review(item["keys"]); schedule=review_schedule(old["repetitions"],old["interval_days"],old["ease"],quality)
+      self.store.save_review(item["keys"],schedule); self.card.setText(f"Gespeichert. Nächste Wiederholung: {schedule['due_at']}")
+      self.card_answer.setText("Antwort anzeigen"); self.training_revealed=False
+ def new_lesson(self):
+    dialog=LessonEditorDialog(self)
+    if dialog.exec()!=QDialog.DialogCode.Accepted:return
+    try:
+     data=dialog.lesson(); path=courses_dir()/"personal"/"lessons"/(data["id"]+".json")
+     if path.exists(): raise FileExistsError("Diese Lektions-ID existiert bereits.")
+     save_lesson(path,data); self.editor_status.setText(f"Gespeichert: {path}"); self.refresh()
+    except (ValueError,OSError,FileExistsError,json.JSONDecodeError) as e: QMessageBox.warning(self,"Lektion nicht gespeichert",str(e))
+ def edit_lesson(self):
+    if not self.current: QMessageBox.information(self,"Editor","Bitte zuerst eine Lektion im Kursbereich auswählen."); return
+    dialog=LessonEditorDialog(self,self.current)
+    if dialog.exec()!=QDialog.DialogCode.Accepted:return
+    try:
+     data=dialog.lesson(); path=courses_dir()/"personal"/"lessons"/(data["id"]+".json")
+     save_lesson(path,data); self.editor_status.setText(f"Kopie gespeichert: {path}"); self.refresh()
+    except (ValueError,OSError,json.JSONDecodeError) as e: QMessageBox.warning(self,"Lektion nicht gespeichert",str(e))
  def show_lesson(self,i):
     if not 0<=i<len(self.lessons): return
     self.current=self.lessons[i]; x=self.current; esc=html.escape; parts=[f"<h1>{esc(x['title'])}</h1><p>{esc(x.get('intro',''))}</p>"]
