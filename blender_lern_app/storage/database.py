@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import sqlite3
 from pathlib import Path
-from platformdirs_fallback import app_data_dir
+from .platformdirs_fallback import app_data_dir
 
 class ProgressStore:
     """Small SQLite store; all learning data remains on this device."""
