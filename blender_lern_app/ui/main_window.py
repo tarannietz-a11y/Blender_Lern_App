@@ -1,5 +1,5 @@
 from __future__ import annotations
-import json,uuid
+import json,uuid,zipfile
 from pathlib import Path
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import *
@@ -23,9 +23,27 @@ class MainWindow(QMainWindow):
  def _projects(self):
     w=QWidget(); l=QVBoxLayout(w); self.projects=QListWidget(); b=QPushButton("Projekt anlegen"); b.clicked.connect(self.add_project); l.addWidget(b); l.addWidget(self.projects); self.tabs.addTab(w,"Projekte")
  def _settings(self):
-    w=QWidget(); l=QVBoxLayout(w); l.addWidget(QLabel("Darstellung")); self.theme=QComboBox(); self.theme.addItems(["system","light","dark"]); self.theme.setCurrentText(self.settings.get("theme")); self.theme.currentTextChanged.connect(lambda x:self.settings.set("theme",x)); l.addWidget(self.theme); l.addWidget(QLabel("Blender-Programmdatei")); self.blender=QLineEdit(self.settings.get("blender_binary")); b=QPushButton("Pfad speichern"); b.clicked.connect(lambda:self.settings.set("blender_binary",self.blender.text().strip())); l.addWidget(self.blender); l.addWidget(b); l.addWidget(QLabel("KI-Assistent ist optional und aktuell deaktiviert. Alle Kernfunktionen arbeiten offline.")); l.addStretch(); self.tabs.addTab(w,"Einstellungen")
+    w=QWidget(); l=QVBoxLayout(w); l.addWidget(QLabel("Darstellung")); self.theme=QComboBox(); self.theme.addItems(["system","light","dark"]); self.theme.setCurrentText(self.settings.get("theme")); self.theme.currentTextChanged.connect(self.change_theme); l.addWidget(self.theme); l.addWidget(QLabel("Blender-Programmdatei")); self.blender=QLineEdit(self.settings.get("blender_binary")); b=QPushButton("Pfad speichern"); b.clicked.connect(lambda:self.settings.set("blender_binary",self.blender.text().strip())); l.addWidget(self.blender); l.addWidget(b)
+    addon=QPushButton("Blender-Addon als ZIP exportieren"); addon.clicked.connect(self.export_addon); l.addWidget(addon)
+    l.addWidget(QLabel("KI-Assistent ist optional und aktuell deaktiviert. Alle Kernfunktionen arbeiten offline.")); l.addStretch(); self.tabs.addTab(w,"Einstellungen")
+ def change_theme(self,value):
+    self.settings.set("theme",value)
+    from ..core.runtime import apply_theme
+    apply_theme(QApplication.instance(),value)
+ def export_addon(self):
+    source=Path(__file__).resolve().parents[2]/"blender_addon"
+    if not (source/"__init__.py").exists():
+     source=Path(getattr(__import__("sys"),"_MEIPASS",Path(__file__).resolve().parents[2]))/"blender_addon"
+    filename,_=QFileDialog.getSaveFileName(self,"Blender-Addon exportieren",str(Path.home()/"blender_lern_app_addon.zip"),"ZIP-Datei (*.zip)")
+    if not filename:return
+    try:
+     with zipfile.ZipFile(filename,"w",zipfile.ZIP_DEFLATED) as z:
+      for f in source.rglob("*"):
+       if f.is_file(): z.write(f,Path("blender_lern_app_addon")/f.relative_to(source))
+     QMessageBox.information(self,"Addon erstellt","Installiere die ZIP-Datei in Blender unter Edit → Preferences → Add-ons → Install from Disk.")
+    except OSError as e: QMessageBox.warning(self,"Export fehlgeschlagen",str(e))
  def refresh(self):
-    roots=[self.lessons_dir,courses_dir()]; self.lessons=[]; seen=set()
+    roots=[self.lessons_dir,self.lessons_dir.parent/"courses",courses_dir()]; self.lessons=[]; seen=set()
     for root in roots:
      if root.exists():
       for f in sorted(root.rglob("*.json")):
