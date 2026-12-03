@@ -37,3 +37,7 @@ Benötigt uv und linuxdeploy. Das AppImage enthält die Lern-App, Inhalte und Ad
 Dies ist ein umfangreicher Entwicklungsstand, aber noch keine fertige Version 1.0. Der KI-Assistent ist nur als Schnittstelle vorbereitet; Quiz-Engine, Video-/Bild-Lernmedienverwaltung, vollständige Motion-Tracking-Prüfung, Projektordnerverwaltung, Live-IPC und automatische Updates benötigen weitere Implementierung. Eine .blend-Datei zeigt den Szenen-Endzustand, nicht lückenlos die Bedienhistorie. Live-Snapshots erfassen ebenfalls nicht jede Aktion.
 
 Alle Lern- und Fortschrittsdaten bleiben lokal. Blender wird für Datei-Prüfungen mit `--disable-autoexec` gestartet. Unbekannte Dateien bleiben trotzdem nicht risikofrei.
+
+
+## Entwicklungsnotiz
+Die aktuelle Architektur wurde um den Kurskatalog, den lokalen Kursimport, das .blcourse-Format, zusätzliche Prüfregeln und den AppImage-Packaging-Pfad erweitert. Siehe `docs/COURSE_FORMAT.md` und `docs/ARCHITECTURE.md`.
