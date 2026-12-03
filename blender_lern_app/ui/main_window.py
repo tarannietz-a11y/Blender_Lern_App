@@ -75,6 +75,7 @@ class MainWindow(QMainWindow):
      try:
       q=validate_quiz(json.loads(qf.read_text(encoding="utf-8"))); self.quiz_list.addItem(q["title"])
      except (OSError,ValueError,TypeError): pass
+    self.show_quiz_history()
     self.projects.clear()
     for pid,title,path,notes in self.store.projects(): self.projects.addItem(f"{title} — {path or 'ohne Ordner'}")
  def _quiz_files(self):
@@ -85,6 +86,13 @@ class MainWindow(QMainWindow):
     try: quiz=validate_quiz(json.loads(files[row].read_text(encoding="utf-8")))
     except (OSError,ValueError) as e: QMessageBox.warning(self,"Quiz nicht lesbar",str(e)); return
     QuizDialog(quiz,self.store,self).exec()
+    self.show_quiz_history()
+ def show_quiz_history(self):
+    history=self.store.quiz_history(8)
+    if not history:
+     self.quiz_info.setText("Noch keine Quizversuche gespeichert."); return
+    lines=[f"{qid}: {score:g}/{total:g} Punkte · {created}" for qid,score,total,created in history]
+    self.quiz_info.setText("Letzte Ergebnisse:\\n"+"\\n".join(lines))
  def next_card(self):
     f=Path(__file__).resolve().parents[2]/"content"/"shortcuts.json"
     try: self.training_items=json.loads(f.read_text(encoding="utf-8"))
