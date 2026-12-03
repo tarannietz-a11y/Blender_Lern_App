@@ -1,5 +1,5 @@
 from __future__ import annotations
-import json
+import json,re
 from pathlib import Path
 from typing import Any
 
@@ -9,6 +9,8 @@ def validate_lesson(data: Any) -> dict:
         raise ValueError("Lektion benötigt id, title, sections, task und checks.")
     for key in ("id","title"):
         if not isinstance(data[key],str) or not data[key].strip(): raise ValueError(f"{key} darf nicht leer sein.")
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,79}",data["id"]):
+        raise ValueError("Die Lektions-ID darf nur Buchstaben, Zahlen, Punkt, Unterstrich und Bindestrich enthalten.")
     if not isinstance(data["sections"],list) or not isinstance(data["checks"],list):
         raise ValueError("sections und checks müssen Listen sein.")
     task=data["task"]
@@ -17,9 +19,10 @@ def validate_lesson(data: Any) -> dict:
     for section in data["sections"]:
         if not isinstance(section,dict) or not isinstance(section.get("heading"),str) or not isinstance(section.get("body"),str):
             raise ValueError("Jeder Abschnitt benötigt heading und body.")
+    allowed={"object_exists","object_count_at_least","object_type","object_location","object_scale","modifier_exists","material_exists","object_has_material","camera_exists","light_exists","render_engine"}
     for check in data["checks"]:
-        if not isinstance(check,dict) or not isinstance(check.get("type"),str) or not isinstance(check.get("label"),str):
-            raise ValueError("Jedes Prüfkriterium benötigt type und label.")
+        if not isinstance(check,dict) or check.get("type") not in allowed or not isinstance(check.get("label"),str):
+            raise ValueError("Jedes Prüfkriterium benötigt einen unterstützten type und ein label.")
     return data
 
 def load_lesson(path: Path) -> dict:

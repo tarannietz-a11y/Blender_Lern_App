@@ -13,7 +13,7 @@ def validate_quiz(data: Any) -> dict:
             raise ValueError("Fragen benötigen eindeutige IDs.")
         seen.add(q["id"])
         options=q.get("options")
-        if not isinstance(q.get("prompt"), str) or not isinstance(options, list) or len(options)<2:
+        if not isinstance(q.get("prompt"), str) or not isinstance(options, list) or not 2 <= len(options) <= 4:
             raise ValueError("Jede Frage benötigt einen Text und mindestens zwei Antworten.")
         if not isinstance(q.get("answer"), int) or not 0 <= q["answer"] < len(options):
             raise ValueError("Ungültiger Antwortindex.")

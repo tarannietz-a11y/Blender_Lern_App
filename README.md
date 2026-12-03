@@ -41,3 +41,13 @@ Alle Lern- und Fortschrittsdaten bleiben lokal. Blender wird für Datei-Prüfung
 
 ## Entwicklungsnotiz
 Die aktuelle Architektur wurde um den Kurskatalog, den lokalen Kursimport, das .blcourse-Format, zusätzliche Prüfregeln und den AppImage-Packaging-Pfad erweitert. Siehe `docs/COURSE_FORMAT.md` und `docs/ARCHITECTURE.md`.
+
+
+## Lernengine (neu)
+- Quizcenter mit Multiple-Choice-Fragen, unmittelbarer Auswertung und lokal gespeicherter Ergebnishistorie
+- Shortcut-Trainer mit Selbsteinschätzung und zeitlich gestaffelter Wiederholung
+- Lektionseditor für eigene Lerninhalte, Abschnitte, Aufgaben und Prüfkriterien
+- Benutzerlektionen werden im lokalen Datenverzeichnis abgelegt und haben Vorrang vor gleichnamigen eingebauten Lektionen
+- Erste Quizsammlung und Tastenkürzel-Datenbank sind offline enthalten
+
+Quizfragen verwenden JSON mit id, title und questions. Jede Frage enthält eine ID, einen Fragetext, 2–4 Antwortoptionen, den nullbasierten Antwortindex und optional eine Erklärung.
