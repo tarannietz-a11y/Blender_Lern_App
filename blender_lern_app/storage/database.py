@@ -27,6 +27,8 @@ class ProgressStore:
         with self.db() as d: d.execute("INSERT OR REPLACE INTO projects VALUES(?,?,?,?)",(pid,title,path,notes))
     def projects(self):
         with self.db() as d: return d.execute("SELECT id,title,path,notes FROM projects ORDER BY title").fetchall()
+    def delete_project(self,pid):
+        with self.db() as d: d.execute("DELETE FROM projects WHERE id=?",(pid,))
 
     def save_quiz_result(self,result):
         with self.db() as d:

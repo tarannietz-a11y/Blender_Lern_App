@@ -1,12 +1,14 @@
 from __future__ import annotations
 import json,uuid,zipfile,os,html
 from pathlib import Path
-from PySide6.QtCore import Qt,QTimer
+from PySide6.QtCore import Qt,QTimer,QUrl
 from PySide6.QtWidgets import *
+from PySide6.QtGui import QDesktopServices
 from ..core.runtime import Settings,courses_dir
 from ..courses.package import import_course,export_course
 from ..verification.scene import inspect_blend,evaluate_checks,VerificationError
 from ..learning.tools import achievements
+from ..projects.manager import create_project_folder, project_manifest
 from ..learning.engine import validate_quiz, review_schedule
 from ..learning.content import save_lesson
 from .learning_widgets import QuizDialog, LessonEditorDialog
@@ -37,7 +39,15 @@ class MainWindow(QMainWindow):
  def _knowledge(self):
     w=QWidget(); l=QVBoxLayout(w); self.search=QLineEdit(); self.search.setPlaceholderText("Blender-Tastenkürzel suchen …"); self.results=QTextBrowser(); self.search.textChanged.connect(self.search_shortcuts); l.addWidget(self.search); l.addWidget(self.results); self.tabs.addTab(w,"Wissensdatenbank")
  def _projects(self):
-    w=QWidget(); l=QVBoxLayout(w); self.projects=QListWidget(); b=QPushButton("Projekt anlegen"); b.clicked.connect(self.add_project); l.addWidget(b); l.addWidget(self.projects); self.tabs.addTab(w,"Projekte")
+    w=QWidget(); l=QVBoxLayout(w)
+    l.addWidget(QLabel("<h2>Projektverwaltung</h2><p>Organisiere deine Blender-Dateien lokal in eigenen Projektordnern.</p>"))
+    row=QHBoxLayout()
+    for label,slot in [("Neues Projekt","add_project"),("Vorhandenen Ordner hinzufügen","attach_project"),("Ordner öffnen","open_project"),("Notizen bearbeiten","edit_project_notes"),("Eintrag entfernen","remove_project")]:
+     b=QPushButton(label); b.clicked.connect(getattr(self,slot)); row.addWidget(b)
+    l.addLayout(row)
+    split=QSplitter(Qt.Orientation.Horizontal); self.projects=QListWidget(); self.project_info=QTextBrowser()
+    self.projects.currentRowChanged.connect(self.show_project_details); split.addWidget(self.projects); split.addWidget(self.project_info); split.setSizes([360,800]); l.addWidget(split)
+    self.tabs.addTab(w,"Projekte")
  def _settings(self):
     w=QWidget(); l=QVBoxLayout(w); l.addWidget(QLabel("Darstellung")); self.theme=QComboBox(); self.theme.addItems(["system","light","dark"]); self.theme.setCurrentText(self.settings.get("theme")); self.theme.currentTextChanged.connect(self.change_theme); l.addWidget(self.theme); l.addWidget(QLabel("Blender-Programmdatei")); self.blender=QLineEdit(self.settings.get("blender_binary")); b=QPushButton("Pfad speichern"); b.clicked.connect(lambda:self.settings.set("blender_binary",self.blender.text().strip())); l.addWidget(self.blender); l.addWidget(b)
     addon=QPushButton("Blender-Addon als ZIP exportieren"); addon.clicked.connect(self.export_addon); l.addWidget(addon)
@@ -77,7 +87,10 @@ class MainWindow(QMainWindow):
      except (OSError,ValueError,TypeError): pass
     self.show_quiz_history()
     self.projects.clear()
-    for pid,title,path,notes in self.store.projects(): self.projects.addItem(f"{title} — {path or 'ohne Ordner'}")
+    self.project_rows=self.store.projects()
+    for pid,title,path,notes in self.project_rows: self.projects.addItem(title)
+    if self.project_rows: self.projects.setCurrentRow(0)
+    else: self.project_info.setHtml("<p>Noch keine Projekte angelegt.</p>")
  def _quiz_files(self):
     return sorted((Path(__file__).resolve().parents[2]/"content"/"quizzes").glob("*.json"))
  def start_quiz(self):
@@ -186,6 +199,53 @@ class MainWindow(QMainWindow):
     except (OSError,ValueError): items=[]
     m=[x for x in items if q.casefold() in (x["keys"]+x["name"]+x["description"]).casefold()]
     self.results.setHtml("<br>".join(f"<b>{x['keys']} — {x['name']}</b><br>{x['description']}" for x in m) or "Keine Treffer.")
+ def selected_project(self):
+    row=self.projects.currentRow()
+    return self.project_rows[row] if 0<=row<len(getattr(self,"project_rows",[])) else None
+ def show_project_details(self,row):
+    item=self.selected_project()
+    if not item: self.project_info.clear(); return
+    pid,title,path,notes=item
+    p=Path(path).expanduser() if path else None
+    manifest=project_manifest(p) if p and p.is_dir() else {}
+    blend_count=len(list(p.rglob("*.blend"))) if p and p.is_dir() else 0
+    note_html=html.escape(notes).replace(chr(10),"<br>") or "Keine Notizen."
+    self.project_info.setHtml(f"<h2>{html.escape(title)}</h2><p><b>Projekt-ID:</b> {html.escape(pid)}</p><p><b>Ordner:</b> {html.escape(str(p) if p else 'Nicht verknüpft')}</p><p><b>Blender-Dateien:</b> {blend_count}</p><p><b>Erstellt:</b> {html.escape(str(manifest.get('created_at','—')))}</p><h3>Notizen</h3><p>{note_html}</p>")
  def add_project(self):
-    title,ok=QInputDialog.getText(self,"Projekt anlegen","Projektname:")
-    if ok and title.strip(): self.store.save_project(uuid.uuid4().hex[:12],title.strip()); self.refresh()
+    title,ok=QInputDialog.getText(self,"Neues Projekt","Projektname:")
+    if not ok or not title.strip(): return
+    parent=QFileDialog.getExistingDirectory(self,"Speicherort für Projektordner wählen",str(Path.home()))
+    if not parent:return
+    try:
+     folder=create_project_folder(Path(parent),title.strip())
+     self.store.save_project(uuid.uuid4().hex[:12],title.strip(),str(folder),"")
+     self.refresh()
+    except (OSError,ValueError) as e: QMessageBox.warning(self,"Projekt konnte nicht angelegt werden",str(e))
+ def attach_project(self):
+    folder=QFileDialog.getExistingDirectory(self,"Vorhandenen Blender-Projektordner auswählen",str(Path.home()))
+    if not folder:return
+    path=Path(folder).expanduser().resolve()
+    title,ok=QInputDialog.getText(self,"Projekt hinzufügen","Anzeigename:",text=path.name)
+    if not ok or not title.strip():return
+    if any(Path(x[2]).expanduser().resolve()==path for x in self.store.projects() if x[2]):
+     QMessageBox.information(self,"Bereits vorhanden","Dieser Ordner ist bereits als Projekt eingetragen."); return
+    self.store.save_project(uuid.uuid4().hex[:12],title.strip(),str(path),""); self.refresh()
+ def open_project(self):
+    item=self.selected_project()
+    if not item:return
+    path=Path(item[2]).expanduser() if item[2] else None
+    if not path or not path.is_dir(): QMessageBox.warning(self,"Ordner nicht verfügbar","Der Projektordner wurde nicht gefunden."); return
+    QDesktopServices.openUrl(QUrl.fromLocalFile(str(path.resolve())))
+ def edit_project_notes(self):
+    item=self.selected_project()
+    if not item:return
+    pid,title,path,notes=item
+    value,ok=QInputDialog.getMultiLineText(self,"Projekt-Notizen",f"Notizen für {title}:",notes)
+    if ok:self.store.save_project(pid,title,path,value); self.refresh()
+ def remove_project(self):
+    item=self.selected_project()
+    if not item:return
+    pid,title,path,notes=item
+    answer=QMessageBox.question(self,"Projekt entfernen",f"Nur den Eintrag '{title}' aus der App entfernen? Der Ordner und alle Dateien bleiben erhalten.")
+    if answer==QMessageBox.StandardButton.Yes:
+     self.store.delete_project(pid); self.refresh()
