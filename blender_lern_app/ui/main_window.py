@@ -75,8 +75,8 @@ class MainWindow(QMainWindow):
             self.store.record(self.current["id"], result)
         except (VerificationError, ValueError, OSError) as exc:
             QMessageBox.warning(self, "Prüfung fehlgeschlagen", str(exc)); return
-        details = "\\n".join(("✓ " if x["passed"] else "✗ ") + x["label"] for x in result["checks"])
-        QMessageBox.information(self, "Prüfergebnis", f"{result['passed_count']} von {result['total']} Kriterien erfüllt.\\n\\n{details}")
+        details = "\n".join(("✓ " if x["passed"] else "✗ ") + x["label"] for x in result["checks"])
+        QMessageBox.information(self, "Prüfergebnis", f"{result['passed_count']} von {result['total']} Kriterien erfüllt.\n\n{details}")
         self.refresh_progress()
         self.show_lesson(self.lesson_list.currentRow())
 
