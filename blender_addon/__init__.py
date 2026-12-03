@@ -26,7 +26,7 @@ def _write_event(event):
     LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
     event["timestamp"] = time.time()
     with LOG_PATH.open("a", encoding="utf-8") as handle:
-        handle.write(json.dumps(event, ensure_ascii=False) + "\\n")
+        handle.write(json.dumps(event, ensure_ascii=False) + "\n")
 
 @persistent
 def _depsgraph_update(_scene, _depsgraph):
