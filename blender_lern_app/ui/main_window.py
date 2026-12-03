@@ -1,7 +1,7 @@
 from __future__ import annotations
-import json,uuid,zipfile
+import json,uuid,zipfile,os
 from pathlib import Path
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt,QTimer
 from PySide6.QtWidgets import *
 from ..core.runtime import Settings,courses_dir
 from ..courses.package import import_course
@@ -12,11 +12,13 @@ class MainWindow(QMainWindow):
     super().__init__(); self.store=store; self.lessons_dir=lessons_dir; self.settings=settings or Settings(); self.lessons=[]; self.current=None
     self.setWindowTitle("Blender Lern App"); self.resize(1240,820); self.tabs=QTabWidget(); self.setCentralWidget(self.tabs)
     self._dashboard(); self._courses(); self._knowledge(); self._projects(); self._settings(); self.refresh()
+    self.live_log=Path(os.environ.get('BLENDER_LERN_APP_LOG',Path.home()/'.local/share/blender-lern-app/live-events.jsonl')); self.live_offset=0
+    self.live_timer=QTimer(self); self.live_timer.setInterval(600); self.live_timer.timeout.connect(self.poll_live_log)
  def _dashboard(self):
     w=QWidget(); l=QVBoxLayout(w); l.addWidget(QLabel("<h1>Blender Lern App</h1><p>Deine lokale Lernzentrale für 3D, Animation und VFX.</p>"))
     self.stats=QLabel(); self.bar=QProgressBar(); self.awards=QLabel(); l.addWidget(self.stats); l.addWidget(self.bar); l.addWidget(self.awards); l.addWidget(QLabel("Tipp: Importiere eigene Kurse als .blcourse oder starte mit den Grundlagen.")); self.tabs.addTab(w,"Übersicht")
  def _courses(self):
-    w=QWidget(); l=QVBoxLayout(w); row=QHBoxLayout(); b=QPushButton("Kurs importieren (.blcourse)"); b.clicked.connect(self.import_course); row.addWidget(b); row.addStretch(); l.addLayout(row)
+    w=QWidget(); l=QVBoxLayout(w); row=QHBoxLayout(); b=QPushButton("Kurs importieren (.blcourse)"); b.clicked.connect(self.import_course); row.addWidget(b); self.live_button=QPushButton("Live-Prüfung starten"); self.live_button.clicked.connect(self.toggle_live); row.addWidget(self.live_button); row.addStretch(); l.addLayout(row)
     s=QSplitter(Qt.Orientation.Horizontal); self.lesson_list=QListWidget(); self.lesson_view=QTextBrowser(); side=QWidget(); v=QVBoxLayout(side); self.lesson_status=QLabel("Lektion wählen"); self.lesson_status.setWordWrap(True); self.verify=QPushButton(".blend-Datei überprüfen"); self.verify.clicked.connect(self.verify_file); v.addWidget(self.lesson_status); v.addStretch(); v.addWidget(self.verify); s.addWidget(self.lesson_list); s.addWidget(self.lesson_view); s.addWidget(side); s.setSizes([250,700,250]); l.addWidget(s); self.lesson_list.currentRowChanged.connect(self.show_lesson); self.tabs.addTab(w,"Kurse")
  def _knowledge(self):
     w=QWidget(); l=QVBoxLayout(w); self.search=QLineEdit(); self.search.setPlaceholderText("Blender-Tastenkürzel suchen …"); self.results=QTextBrowser(); self.search.textChanged.connect(self.search_shortcuts); l.addWidget(self.search); l.addWidget(self.results); self.tabs.addTab(w,"Wissensdatenbank")
@@ -61,6 +63,29 @@ class MainWindow(QMainWindow):
     self.current=self.lessons[i]; x=self.current; parts=[f"<h1>{x['title']}</h1><p>{x.get('intro','')}</p>"]
     for sec in x.get("sections",[]): parts.append(f"<h2>{sec['heading']}</h2><p>{sec['body']}</p>")
     parts.append(f"<h2>Aufgabe</h2><p>{x['task']['instruction']}</p><ul>"+"".join(f"<li>{c['label']}</li>" for c in x["checks"])+"</ul>"); self.lesson_view.setHtml("".join(parts)); st=self.store.get(x["id"]); self.lesson_status.setText(f"Versuche: {st['attempts']} · "+("Abgeschlossen" if st["completed"] else "Noch offen"))
+ def toggle_live(self):
+    if not self.current:
+     QMessageBox.information(self,"Hinweis","Bitte zuerst eine Lektion auswählen."); return
+    if self.live_timer.isActive():
+     self.live_timer.stop(); self.live_button.setText("Live-Prüfung starten"); self.lesson_status.setText("Live-Prüfung beendet."); return
+    self.live_log.parent.mkdir(parents=True,exist_ok=True); self.live_offset=self.live_log.stat().st_size if self.live_log.exists() else 0
+    self.live_timer.start(); self.live_button.setText("Live-Prüfung stoppen")
+    self.lesson_status.setText("Warte auf Blender-Addon. Aktiviere dort die lokale Protokollierung.")
+ def poll_live_log(self):
+    if not self.current or not self.live_log.exists(): return
+    try:
+     with self.live_log.open("r",encoding="utf-8") as f:
+      f.seek(self.live_offset); lines=f.readlines(); self.live_offset=f.tell()
+     for line in lines:
+      try: event=json.loads(line)
+      except ValueError: continue
+      if event.get("kind")!="scene_changed": continue
+      result=evaluate_checks({"objects":event.get("objects",[])},self.current["checks"])
+      self.lesson_status.setText(f"Live-Prüfung: {result['passed_count']}/{result['total']} Kriterien · {result['score']} %")
+      if result["passed"]:
+       self.store.record(self.current["id"],result); self.live_timer.stop(); self.live_button.setText("Live-Prüfung starten")
+       self.refresh(); self.lesson_status.setText("Live bestanden – Fortschritt gespeichert."); break
+    except OSError as e: self.lesson_status.setText(f"Live-Protokoll nicht lesbar: {e}")
  def verify_file(self):
     if not self.current: QMessageBox.information(self,"Hinweis","Bitte eine Lektion auswählen."); return
     f,_=QFileDialog.getOpenFileName(self,".blend-Datei auswählen",str(Path.home()),"Blender-Dateien (*.blend)")
