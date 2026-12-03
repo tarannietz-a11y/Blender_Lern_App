@@ -1,5 +1,6 @@
 from __future__ import annotations
 import json
+import os
 from pathlib import Path
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (QMainWindow, QWidget, QHBoxLayout, QVBoxLayout, QListWidget,
@@ -13,7 +14,7 @@ class MainWindow(QMainWindow):
         self.store = store
         self.lessons = load_lessons(lessons_dir)
         self.current = None
-        self.live_log = Path.home() / ".local/share/blender-lern-app/live-events.jsonl"
+        self.live_log = Path(os.environ.get("BLENDER_LERN_APP_LOG", Path.home() / ".local/share/blender-lern-app/live-events.jsonl"))
         self.live_offset = 0
         self.live_timer = QTimer(self)
         self.live_timer.setInterval(600)
