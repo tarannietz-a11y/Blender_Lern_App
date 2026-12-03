@@ -1,0 +1,67 @@
+{
+  "id": "blender-basics-01",
+  "title": "Blender-Grundlagen",
+  "description": "Grundwissen zu Navigation und Transformationen",
+  "questions": [
+    {
+      "id": "q1",
+      "prompt": "Welche Taste startet das Verschieben eines ausgewählten Objekts?",
+      "options": [
+        "G",
+        "R",
+        "S",
+        "E"
+      ],
+      "answer": 0,
+      "explanation": "G steht für Grab/Move."
+    },
+    {
+      "id": "q2",
+      "prompt": "Welche Taste beschränkt eine Transformation auf eine Achse?",
+      "options": [
+        "Tab",
+        "X, Y oder Z",
+        "Shift",
+        "Esc"
+      ],
+      "answer": 1,
+      "explanation": "Nach G, R oder S kann eine Achse gewählt werden."
+    },
+    {
+      "id": "q3",
+      "prompt": "Womit wechselst du zwischen Object Mode und Edit Mode?",
+      "options": [
+        "F3",
+        "Tab",
+        "N",
+        "A"
+      ],
+      "answer": 1,
+      "explanation": "Tab schaltet den Modus um."
+    },
+    {
+      "id": "q4",
+      "prompt": "Welche Maustaste dreht standardmäßig die 3D-Ansicht?",
+      "options": [
+        "Linke Maustaste",
+        "Rechte Maustaste",
+        "Mittlere Maustaste",
+        "Mausrad-Klickmenü"
+      ],
+      "answer": 2,
+      "explanation": "Die mittlere Maustaste (MMB) orbitet die Ansicht."
+    },
+    {
+      "id": "q5",
+      "prompt": "Welche Taste skaliert ein Objekt?",
+      "options": [
+        "S",
+        "G",
+        "R",
+        "I"
+      ],
+      "answer": 0,
+      "explanation": "S steht für Scale."
+    }
+  ]
+}

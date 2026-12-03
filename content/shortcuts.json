@@ -1,1 +1,102 @@
-[{"keys":"G","name":"Verschieben","description":"Ausgewähltes Objekt oder Elemente bewegen."},{"keys":"R","name":"Drehen","description":"Ausgewähltes Objekt oder Elemente drehen."},{"keys":"S","name":"Skalieren","description":"Ausgewähltes Objekt oder Elemente skalieren."},{"keys":"Tab","name":"Modus wechseln","description":"Zwischen Object Mode und Edit Mode wechseln."},{"keys":"E","name":"Extrudieren","description":"Neue Geometrie aus Auswahl erzeugen."},{"keys":"I","name":"Inset Faces","description":"Flächen nach innen oder außen versetzen."},{"keys":"Ctrl+R","name":"Loop Cut","description":"Kantenschleife einfügen."},{"keys":"Shift+A","name":"Hinzufügen","description":"Objekte hinzufügen."},{"keys":"F3","name":"Operator-Suche","description":"Blender-Befehle suchen."},{"keys":"N","name":"Sidebar","description":"Sidebar ein- oder ausblenden."}]
+[
+  {
+    "keys": "G",
+    "name": "Verschieben",
+    "description": "Verschiebt ausgewählte Elemente."
+  },
+  {
+    "keys": "R",
+    "name": "Drehen",
+    "description": "Dreht ausgewählte Elemente."
+  },
+  {
+    "keys": "S",
+    "name": "Skalieren",
+    "description": "Skaliert ausgewählte Elemente."
+  },
+  {
+    "keys": "Tab",
+    "name": "Modus wechseln",
+    "description": "Wechselt zwischen Object Mode und Edit Mode."
+  },
+  {
+    "keys": "A",
+    "name": "Alles auswählen",
+    "description": "Wählt alle Elemente im aktiven Kontext."
+  },
+  {
+    "keys": "Alt+A",
+    "name": "Auswahl aufheben",
+    "description": "Hebt die aktuelle Auswahl auf."
+  },
+  {
+    "keys": "Shift+A",
+    "name": "Hinzufügen",
+    "description": "Öffnet das Add-Menü."
+  },
+  {
+    "keys": "X",
+    "name": "Löschen",
+    "description": "Öffnet das Löschmenü."
+  },
+  {
+    "keys": "F3",
+    "name": "Befehlssuche",
+    "description": "Sucht Blender-Operatoren."
+  },
+  {
+    "keys": "Ctrl+Z",
+    "name": "Rückgängig",
+    "description": "Macht den letzten Schritt rückgängig."
+  },
+  {
+    "keys": "Shift+Ctrl+Z",
+    "name": "Wiederholen",
+    "description": "Stellt den rückgängig gemachten Schritt wieder her."
+  },
+  {
+    "keys": "N",
+    "name": "Sidebar",
+    "description": "Blendet die Sidebar im 3D-Viewport ein oder aus."
+  },
+  {
+    "keys": "T",
+    "name": "Toolbar",
+    "description": "Blendet die Werkzeugleiste ein oder aus."
+  },
+  {
+    "keys": "Num 1",
+    "name": "Vorderansicht",
+    "description": "Zeigt die Frontansicht."
+  },
+  {
+    "keys": "Num 3",
+    "name": "Seitenansicht",
+    "description": "Zeigt die rechte Seitenansicht."
+  },
+  {
+    "keys": "Num 7",
+    "name": "Draufsicht",
+    "description": "Zeigt die Draufsicht."
+  },
+  {
+    "keys": "Num 5",
+    "name": "Perspektive umschalten",
+    "description": "Wechselt zwischen Perspektive und Orthogonal."
+  },
+  {
+    "keys": "Num 0",
+    "name": "Kameraansicht",
+    "description": "Zeigt die aktive Kameraansicht."
+  },
+  {
+    "keys": "Shift+D",
+    "name": "Duplizieren",
+    "description": "Erstellt eine unabhängige Kopie."
+  },
+  {
+    "keys": "Shift+R",
+    "name": "Letzte Aktion wiederholen",
+    "description": "Wiederholt die zuletzt ausgeführte Aktion."
+  }
+]
