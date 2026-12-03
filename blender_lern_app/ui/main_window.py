@@ -59,7 +59,7 @@ class MainWindow(QMainWindow):
      QMessageBox.information(self,"Addon erstellt","Installiere die ZIP-Datei in Blender unter Edit → Preferences → Add-ons → Install from Disk.")
     except OSError as e: QMessageBox.warning(self,"Export fehlgeschlagen",str(e))
  def refresh(self):
-    roots=[self.lessons_dir,self.lessons_dir.parent/"courses",courses_dir()]; self.lessons=[]; seen=set()
+    roots=[courses_dir(),self.lessons_dir.parent/"courses",self.lessons_dir]; self.lessons=[]; seen=set()
     for root in roots:
      if root.exists():
       for f in sorted(root.rglob("*.json")):
